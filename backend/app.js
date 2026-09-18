@@ -2,10 +2,14 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+
 
 dotenv.config();
 
 const app = express();
+
+connectDB();
 
 app.use(helmet());
 app.use(cors());
