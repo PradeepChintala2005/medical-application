@@ -1,11 +1,11 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import dotenv from "dotenv";
 import connectDB from "./config/db.js";
-
-
-dotenv.config();
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -14,6 +14,8 @@ connectDB();
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/auth",authRoutes)
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
