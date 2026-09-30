@@ -1,4 +1,4 @@
-import {register,verifyOtp,resendOtp} from '../services/authService.js' 
+import {register,verifyOtp,resendOtp,login} from '../services/authService.js' 
 
 const registerUser=async(req,res)=>{
     const {name,email,password,dob}=req.body
@@ -36,4 +36,18 @@ const resendOtpUser=async (req,res)=>{
         });
     }
 }
-export {registerUser,verifyOtpUser,resendOtpUser};
+
+const loginUser=async (req,res)=>{
+    const {email,password}=req.body 
+    try{
+        const loginVerification=await login(email,password)
+        res.status(200).json(loginVerification)
+    }
+    catch(error){
+        res.status(error.statusCode || 500).json({
+            message: error.message || 'Internal Server Error'
+        });
+    }
+}
+
+export {registerUser,verifyOtpUser,resendOtpUser,loginUser};

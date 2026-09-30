@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import EmailVerification from "../models/EmailVerification.js";
 import sendVerificationEmail from "./emailService.js";
+import jwt from "jsonwebtoken";
 
 const register = async (name, email, password, dob) => {
     const existingUser = await User.findOne({ email });
@@ -174,5 +175,51 @@ const resendOtp = async (email) => {
         message: "A new OTP has been sent to your email."
     };
 };
+const login = async (email, password) => {
+    const existingUser = await User.findOne({ email });
 
-export { register, verifyOtp, resendOtp };
+    if (!existingUser) {
+        return {
+            success: false,
+            message: "User Not Found. Please Register to login"
+        };
+    }
+
+    if (!existingUser.isVerified) {
+        return {
+            success: false,
+            message: "Please verify your email to login"
+        };
+    }
+
+    const isPassword = await bcrypt.compare(
+        password,
+        existingUser.password
+    );
+
+    if (!isPassword) {
+        return {
+            success: false,
+            message: "Invalid email or password"
+        };
+    }
+    const payload={
+            userId: existingUser._id,
+            role: existingUser.role
+        }
+    const token = jwt.sign(
+        payload,
+        process.env.JWT_SECRET,
+        {
+            expiresIn: process.env.JWT_EXPIRES_IN || "1h"
+        }
+    );
+
+    return {
+        success: true,
+        message: "Login successful",
+        token
+    };
+};
+
+export { register, verifyOtp, resendOtp, login };
