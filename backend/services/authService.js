@@ -147,6 +147,8 @@ const resendOtp = async (email) => {
 
     const newHashedOtp = await bcrypt.hash(newOtp, 10);
 
+    await sendVerificationEmail(email, newOtp);
+    
     const otpRecord = await EmailVerification.findOne({
         userId: user._id
     });
@@ -166,7 +168,6 @@ const resendOtp = async (email) => {
         });
     }
 
-    await sendVerificationEmail(email, newOtp);
 
     return {
         success: true,
