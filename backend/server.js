@@ -6,6 +6,10 @@ import cors from "cors";
 import helmet from "helmet";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import dns from "node:dns";
+
+
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const app = express();
 
