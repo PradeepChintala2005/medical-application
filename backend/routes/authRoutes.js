@@ -4,6 +4,7 @@ import {registerUser,verifyOtpUser,resendOtpUser,loginUser} from '../controllers
 
 import authMiddleware from "../middleware/authMiddleware.js";
 
+import profileController from '../controllers/profileController.js';
 
 const router = Router()
 
@@ -11,11 +12,5 @@ router.post("/register",registerUser);
 router.post("/verify-otp",verifyOtpUser);
 router.post("/resend-otp",resendOtpUser);
 router.post("/login",loginUser)
-router.get("/protected", authMiddleware, (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "You accessed a protected route!",
-        user: req.user
-    });
-});
+router.get("/profile",authMiddleware,profileController);
 export default router;
