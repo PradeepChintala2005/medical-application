@@ -1,7 +1,8 @@
 
 import {
     getUserProfile,
-    updateUserProfile
+    updateUserProfile,
+    changePassword
 } from "../services/profileService.js";
 
 const profileController = async (req, res) => {
@@ -59,4 +60,33 @@ const updateProfileController = async (req, res) => {
     }
 };
 
-export { profileController, updateProfileController };
+const changePasswordController = async (req, res) => {
+
+    const userId = req.user.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    try {
+        const result = await changePassword(
+            userId,
+            currentPassword,
+            newPassword
+        );
+
+        if (!result.success) {
+            const statusCode =
+                result.message === "User not found" ? 404 : 400;
+
+            return res.status(statusCode).json(result);
+        }
+
+        return res.status(200).json(result);
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Internal Server Error"
+        });
+    }
+};
+
+export { profileController, updateProfileController, changePasswordController };

@@ -4,7 +4,7 @@ import {registerUser,verifyOtpUser,resendOtpUser,loginUser} from '../controllers
 
 import authMiddleware from "../middleware/authMiddleware.js";
 
-import {profileController,updateProfileController} from '../controllers/profileController.js';
+import {changePasswordController, profileController,updateProfileController} from '../controllers/profileController.js';
 
 const router = Router()
 
@@ -14,4 +14,6 @@ router.post("/resend-otp",resendOtpUser);
 router.post("/login",loginUser)
 router.get("/profile",authMiddleware,profileController);
 router.patch("/profile",authMiddleware,updateProfileController)
+router.patch("/change-password",authMiddleware,changePasswordController);
+
 export default router;
