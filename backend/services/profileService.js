@@ -89,6 +89,8 @@ const changePassword = async (userId, currentPassword, newPassword) => {
 
     user.password = newHashedPassword;
 
+    user.passwordChangedAt = new Date();
+
     await user.save();
 
     return {

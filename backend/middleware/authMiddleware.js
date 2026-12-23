@@ -1,7 +1,10 @@
-import jwt from "jsonwebtoken";
 
-const authMiddleware = (req, res, next) => {
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+
+const authMiddleware = async (req, res, next) => {
     try {
+
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -13,25 +16,52 @@ const authMiddleware = (req, res, next) => {
 
         const token = authHeader.split(" ")[1];
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        const user = await User.findById(decoded.userId)
+            .select("passwordChangedAt");
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "User not found. Please login again."
+            });
+        }
+
+        if (user.passwordChangedAt && decoded.iat) {
+            const changedAtSeconds = Math.floor(
+                user.passwordChangedAt.getTime() / 1000
+            );
+
+            if (decoded.iat < changedAtSeconds) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Password changed. Please login again."
+                });
+            }
+        }
 
         req.user = decoded;
 
-        next();
+        return next();
 
     } catch (error) {
-    if (error.name === "TokenExpiredError") {
+
+        if (error.name === "TokenExpiredError") {
+            return res.status(401).json({
+                success: false,
+                message: "Token expired. Please login again."
+            });
+        }
+
         return res.status(401).json({
             success: false,
-            message: "Token expired. Please login again."
+            message: "Invalid authentication token."
         });
     }
-
-    return res.status(401).json({
-        success: false,
-        message: "Invalid authentication token."
-    });
-}
 };
 
 export default authMiddleware;
