@@ -4,13 +4,12 @@ import User from "../models/User.js";
 
 const authMiddleware = async (req, res, next) => {
     try {
-
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
-                message: "Authentication required. Please login."
+                message: "Access token required"
             });
         }
 
@@ -22,44 +21,38 @@ const authMiddleware = async (req, res, next) => {
         );
 
         const user = await User.findById(decoded.userId)
-            .select("passwordChangedAt");
+            .select("role passwordChangedAt");
 
         if (!user) {
             return res.status(401).json({
                 success: false,
-                message: "User not found. Please login again."
+                message: "User not found"
             });
         }
 
-        if (user.passwordChangedAt && decoded.iat) {
-            const changedAtSeconds = Math.floor(
+        if (
+            user.passwordChangedAt &&
+            decoded.iat <= Math.floor(
                 user.passwordChangedAt.getTime() / 1000
-            );
-
-            if (decoded.iat < changedAtSeconds) {
-                return res.status(401).json({
-                    success: false,
-                    message: "Password changed. Please login again."
-                });
-            }
-        }
-
-        req.user = decoded;
-
-        return next();
-
-    } catch (error) {
-
-        if (error.name === "TokenExpiredError") {
+            )
+        ) {
             return res.status(401).json({
                 success: false,
-                message: "Token expired. Please login again."
+                message: "Token is no longer valid. Please login again."
             });
         }
 
+        req.user = {
+            userId: user._id,
+            role: user.role
+        };
+
+        next();
+
+    } catch (error) {
         return res.status(401).json({
             success: false,
-            message: "Invalid authentication token."
+            message: "Invalid or expired token"
         });
     }
 };
