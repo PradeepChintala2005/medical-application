@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import EmailVerification from "../models/EmailVerification.js";
-import sendVerificationEmail from "./emailService.js";
+import {sendVerificationEmail} from "./emailService.js";
 import jwt from "jsonwebtoken";
 
 const register = async (name, email, password, dob) => {
